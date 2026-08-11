@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 23
+  },
+  "configurePresets": [
+    {
+      "name": "LogLib-static",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_CXX_EXTENSIONS": "OFF",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "LogLib-shared",
+      "description": "LogLib build as Shared",
+      "inherits": "LogLib-static",
+      "cacheVariables": {
+        "BUILD_SHARED_LIBS": "ON"
+      }
+    },
+    {
+      "name": "LogLib-static_with-tests",
+      "description": "Static library with tests building",
+      "inherits": "LogLib-static",
+      "cacheVariables": {
+        "LOG_LIB_BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "LogLib-shared_with-tests",
+      "description": "Shared library with tests building",
+      "inherits": "LogLib-shared",
+      "cacheVariables": {
+        "LOG_LIB_BUILD_TESTING": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "build-LogLib-static",
+      "configurePreset": "LogLib-static",
+      "displayName": "LogLib static build"
+    },
+    {
+      "name": "build-LogLib-shared",
+      "configurePreset": "LogLib-shared",
+      "displayName": "LogLib shared build"
+    },
+    {
+      "name": "build-LogLib-static_with-tests",
+      "configurePreset": "LogLib-static_with-tests",
+      "displayName": "LogLib static build with tests"
+    },
+    {
+      "name": "build-LogLib-shared_with-tests",
+      "configurePreset": "LogLib-shared_with-tests",
+      "displayName": "LogLib shared build with tests"
+    }
+  ]
+}
