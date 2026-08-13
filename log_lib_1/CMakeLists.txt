@@ -1,15 +1,23 @@
-set(src_dir "${CMAKE_CURRENT_SOURCE_DIR}/src")
-set(headers_dir "${CMAKE_CURRENT_SOURCE_DIR}/include")
-
 set(LOG_LIB_HEADERS
-    ${headers_dir}/BaseSink.hpp
-    ${headers_dir}/FileSink.hpp
-    ${headers_dir}/SocketSink.hpp
-    ${headers_dir}/Logger.hpp
+    include/Logger/BaseLogger.hpp
+    include/Logger/SingleSinkLogger.hpp
+    include/Logger/MultiSinkLogger.hpp
+    include/Logger/LoggerFactory.hpp
+
+    include/Sink/BaseSink.hpp
+    include/Sink/FileSink.hpp
+    include/Sink/SocketSink.hpp
+
+    include/Socket/UdpSocket.hpp
 )
 
 set(LOG_LIB_SOURCES
-    ${src_dir}/Logger.cpp
+    src/Logger/SingleSinkLogger.cpp
+    src/Logger/MultiSinkLogger.cpp
+
+    src/Sink/FileSink.cpp
+
+    src/Socket/UdpSocket.cpp
 )
 
 add_library(${LIB_TARGET_NAME})  # Depend on BUILD_SHARED_LIBS
@@ -24,7 +32,9 @@ target_sources(${LIB_TARGET_NAME}
 
 target_include_directories(${LIB_TARGET_NAME}
     PUBLIC
-        ${headers_dir}
+        include/Logger
+        include/Sink
+        include/Socket
 )
 
 target_compile_features(${LIB_TARGET_NAME} PUBLIC cxx_std_17)

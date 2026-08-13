@@ -1,17 +1,18 @@
 #pragma once
 
 #include <filesystem>
+#include <fstream>
 
 #include <BaseSink.hpp>
 
-namespace Logger::sink {
+namespace logger::sink {
 
-class FileSink : public ILogSink {
+class FileSink : public BaseSink {
+private:
+	std::ofstream _file_stream;
+
 public:
 	FileSink(std::filesystem::path filename);
 	void write(const LogMessage& message) override;
-
-private:
-	std::filesystem::path _file_buffer;
 };
-} // namespace Logger::sink
+} // namespace logger::sink
