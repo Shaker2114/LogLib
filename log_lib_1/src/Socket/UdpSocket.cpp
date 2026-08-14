@@ -61,17 +61,13 @@ std::optional<UdpSocket> UdpSocket::create(const std::string& ip, std::uint16_t 
 	return sock;
 }
 
-bool UdpSocket::sendData(std::string_view msg) noexcept {
-	if (!isValid()) {
-		return false;
-	}
-	if (msg.empty()) {
-		return true;
+void UdpSocket::sendData(std::string_view msg) noexcept {
+	if (!isValid() || msg.empty()) {
+		return;
 	}
 
-	auto result = sendto(fd_, msg.data(), msg.size(), 0,
-						 reinterpret_cast<const sockaddr*>(std::addressof(dest_addr_)), sizeof(dest_addr_));
-	return result != -1;
+	sendto(fd_, msg.data(), msg.size(), 0,
+		   reinterpret_cast<const sockaddr*>(std::addressof(dest_addr_)), sizeof(dest_addr_));
 }
 
 UdpSocket::operator bool() const noexcept {

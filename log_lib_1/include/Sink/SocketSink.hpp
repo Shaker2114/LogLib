@@ -12,13 +12,16 @@ private:
 	net::UdpSocket socket_;
 
 public:
-	SocketSink(std::string ip, std::uint16_t port);
-	void write(const LogMessage& message) override {
-		if (message.log_level_ < sink_log_level_) {
-			return;
-		}
+	explicit SocketSink(net::UdpSocket socket);
+	SocketSink(net::UdpSocket socket, LogLevel sink_level);
 
-		
-	}
+	SocketSink(net::UdpSocket socket,
+			   std::unique_ptr<fmt::ILogFormatter> formatter) noexcept;
+
+	SocketSink(net::UdpSocket socket,
+			   LogLevel sink_level,
+			   std::unique_ptr<fmt::ILogFormatter> formatter) noexcept;
+
+	void write(const LogMessage& message) override;
 };
 } // namespace logger::sink

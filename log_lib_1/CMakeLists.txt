@@ -15,6 +15,7 @@ set(LOG_LIB_SOURCES
     src/Logger/SingleSinkLogger.cpp
     src/Logger/MultiSinkLogger.cpp
 
+    src/Sink/SocketSink.cpp
     src/Sink/FileSink.cpp
 
     src/Socket/UdpSocket.cpp

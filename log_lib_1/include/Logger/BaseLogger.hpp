@@ -43,7 +43,5 @@ public:
 	void set_default_level(LogLevel new_level) noexcept {
 		default_level_ = new_level;
 	}
-
-	// перевод LogLevel enum в std::string
 };
 } // namespace logger::details

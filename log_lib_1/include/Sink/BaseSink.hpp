@@ -1,23 +1,8 @@
 #pragma once
 
-#include <chrono>
-#include <string>
-#include <optional>
+#include <memory>
 
-namespace logger::details {
-
-enum class LogLevel : std::uint8_t {
-	Info,
-	Warning,
-	Error
-};
-
-struct LogMessage {
-	std::string message_;
-	LogLevel log_level_;
-	std::chrono::system_clock::time_point time_;
-};
-} // namespace logger::details
+#include <LogFormatter.hpp>
 
 namespace logger::sink {
 
@@ -26,23 +11,29 @@ using namespace logger::details;
 class BaseSink {
 protected:
 	LogLevel sink_log_level_;
-
-	[[nodiscard]]
-	std::string_view levelToString(LogLevel log_level) const noexcept {
-		switch(log_level) {
-		case LogLevel::Info:
-			return "Info";
-		case LogLevel::Warning:
-			return "Warning";
-		case LogLevel::Error:
-			return "Error";
-		}
-	}
+	std::unique_ptr<fmt::ILogFormatter> formatter_;
 
 public:
-	explicit BaseSink(std::optional<LogLevel> sink_level = std::nullopt)
-		: sink_log_level_(sink_level.value_or(LogLevel::Info)) {}
+	BaseSink()
+		: BaseSink(LogLevel::Info, std::make_unique<fmt::DefaultFormatter>()) {}
+
+	explicit BaseSink(LogLevel sink_level)
+		: BaseSink(sink_level, std::make_unique<fmt::DefaultFormatter>()) {}
+
+	explicit BaseSink(std::unique_ptr<fmt::ILogFormatter> formatter) noexcept
+		: BaseSink(LogLevel::Info, std::move(formatter)) {}
+
+	BaseSink(LogLevel sink_level, std::unique_ptr<fmt::ILogFormatter> formatter) noexcept
+		: sink_log_level_(sink_level)
+		, formatter_(std::move(formatter)) {}
+
 	virtual ~BaseSink() = default;
+
+	BaseSink(const BaseSink&) = delete;
+	BaseSink& operator=(const BaseSink&) = delete;
+	// TODO (mb стоит переопределить) Move-only
+	BaseSink(BaseSink&&) noexcept = default;
+	BaseSink& operator=(BaseSink&&) noexcept = default;
 
 	virtual void write(const LogMessage&) = 0;
 

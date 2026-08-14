@@ -7,6 +7,8 @@
 
 namespace logger {
 
+// TODO: Создать сокет net::UdpSocket::create(ip, port);
+
 class SingleSinkLogger : public details::BaseLogger {
 private:
 	sink_ptr sink_;
@@ -19,6 +21,7 @@ public:
 		: BaseLogger(default_level)
 		, sink_(std::make_unique<sink::FileSink>(std::move(filename))) {}
 
+	// TODO написать реализацию конструктора для SocketSink
 	SingleSinkLogger(std::string ip,
 					 std::uint16_t port,
 					 std::optional<LogLevel> default_level = std::nullopt)

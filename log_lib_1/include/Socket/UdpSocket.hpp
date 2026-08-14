@@ -4,7 +4,6 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
-
 #include <utility>
 #include <string>
 #include <string_view>
@@ -12,6 +11,10 @@
 #include <optional>
 
 namespace logger::net {
+
+/*
+TODO: Обосновать выбор UdpSocket
+*/
 
 class UdpSocket {
 private:
@@ -52,6 +55,6 @@ public:
 	}
 
 	void closeFd() noexcept;
-	bool sendData(std::string_view msg) noexcept;
+	void sendData(std::string_view msg) noexcept;
 };
 } // namespace logger::net
