@@ -4,8 +4,12 @@
 
 #include <FileSink.hpp>
 #include <system_error>
+#include <utility>
 
 namespace logger::sink {
+
+FileSink::FileSink()
+	: BaseSink() {}
 
 FileSink::FileSink(fs::path filepath)
 	: FileSink(std::move(filepath), LogLevel::Info) {}
@@ -30,13 +34,35 @@ FileSink::FileSink(fs::path filepath,
 		fs::create_directories(parent_dir, ec);
 
 	if(ec) {
-		is_valid_ = false;
 		return;
 	}
 
 	file_stream_.open(filepath_, std::ios::out | std::ios::app);
-	if(!file_stream_.is_open())
-		is_valid_ = false;
+	if(file_stream_.is_open())
+		is_valid_ = true;
+}
+
+FileSink::FileSink(FileSink&& other) noexcept
+	: BaseSink(std::move(other))
+	, is_valid_(std::exchange(other.is_valid_, false))
+	, filepath_(std::move(other.filepath_))
+	, file_stream_(std::move(other.file_stream_))
+	, write_counter_(std::exchange(other.write_counter_, 0)) {}
+
+FileSink& FileSink::operator=(FileSink&& other) noexcept {
+	if (this != std::addressof(other)) {
+		BaseSink::operator=(std::move(other));
+
+		if (file_stream_.is_open())
+			file_stream_.close();
+
+		is_valid_ = std::exchange(other.is_valid_, false);
+		filepath_ = std::move(other.filepath_);
+		file_stream_ = std::move(other.file_stream_);
+		write_counter_ = std::exchange(other.write_counter_, 0);
+	}
+
+	return *this;
 }
 
 void FileSink::write(const LogMessage& message) {

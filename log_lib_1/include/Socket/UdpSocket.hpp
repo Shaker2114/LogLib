@@ -10,13 +10,15 @@
 #include <cstdint>
 #include <optional>
 
+#include <NonCopyable.hpp>
+
 namespace logger::net {
 
 /*
 TODO: Обосновать выбор UdpSocket
 */
 
-class UdpSocket {
+class UdpSocket : private utils::NonCopyable {
 private:
 	std::int32_t fd_{-1};
 	sockaddr_in dest_addr_{};
@@ -33,9 +35,6 @@ public:
 		closeFd();
 	}
 
-	UdpSocket(const UdpSocket&) = delete;
-	UdpSocket& operator=(const UdpSocket&) = delete;
-	// Move-only
 	UdpSocket(UdpSocket&& other) noexcept;
 	UdpSocket& operator=(UdpSocket&& other) noexcept;
 
@@ -47,7 +46,7 @@ public:
 	}
 
 	[[nodiscard]]
-	std::optional<std::pair<std::string, std::uint16_t>> getDestinationAddr() const noexcept;
+	std::pair<std::string, std::uint16_t> getDestinationAddr() const noexcept;
 
 	[[nodiscard]]
 	bool isValid() const noexcept {

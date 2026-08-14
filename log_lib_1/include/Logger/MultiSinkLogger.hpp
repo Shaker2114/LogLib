@@ -6,7 +6,7 @@
 
 namespace logger {
 
-class MultiSinkLogger : public details::BaseLogger {
+class MultiSinkLogger : public BaseLogger {
 private:
 	std::vector<sink_ptr> _sinks;
 
@@ -22,18 +22,22 @@ public:
 	void log(std::string_view message,
 			 std::optional<LogLevel> log_level = std::nullopt) override;
 
+	[[nodiscard]]
+	bool isValid() const noexcept override {
+
+	}
+
 	void add_sink(sink_ptr new_sink);
 };
 
 /*
-3) auto mfs_logger = logger::LoggerFactory::create<MultiSinkLogger>(
-	{
-		std::make_unique<sink::FileSink>{"mylogs.txt"},
-		std::make_unique<sink::SocketSink>{"localhost", 8080}
-	},
-	LogLevel::Warning
+3) auto ms_logger = MultiSinkLogger::create(
+    LogLevel::Warning, // Дефолтный уровень самого логгера
+    {
+        std::make_unique<sink::FileSink>("logs/mylogs.log"),
+        std::make_unique<sink::FileSink>("logs/mylogs_error.log", LogLevel::Error),
+        std::make_unique<sink::SocketSink>("localhost", 0, LogLevel::Warning)
+    }
 );
-
-4) auto ssocket_logger = logger::LoggerFactory::create<SingleSinkLogger>("localhost", 8080, LogLevel::Error);
 */
 } // namespace logger

@@ -1,4 +1,5 @@
 set(LOG_LIB_HEADERS
+    include/Logger/Details.hpp
     include/Logger/BaseLogger.hpp
     include/Logger/SingleSinkLogger.hpp
     include/Logger/MultiSinkLogger.hpp
@@ -7,6 +8,7 @@ set(LOG_LIB_HEADERS
     include/Sink/BaseSink.hpp
     include/Sink/FileSink.hpp
     include/Sink/SocketSink.hpp
+    include/Sink/LogFormatter.hpp
 
     include/Socket/UdpSocket.hpp
 )
@@ -17,6 +19,7 @@ set(LOG_LIB_SOURCES
 
     src/Sink/SocketSink.cpp
     src/Sink/FileSink.cpp
+    src/Sink/LogFormatter.cpp
 
     src/Socket/UdpSocket.cpp
 )

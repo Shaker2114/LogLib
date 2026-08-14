@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cstddef>
-
 #include <BaseSink.hpp>
 #include <UdpSocket.hpp>
 
@@ -22,6 +20,23 @@ public:
 			   LogLevel sink_level,
 			   std::unique_ptr<fmt::ILogFormatter> formatter) noexcept;
 
+	SocketSink(SocketSink&&) noexcept = default;
+	SocketSink& operator=(SocketSink&&) noexcept = default;
+
 	void write(const LogMessage& message) override;
+
+	void updateSocket(net::UdpSocket new_socket) noexcept {
+		socket_ = std::move(new_socket);
+	}
+
+	[[nodiscard]]
+	bool isValid() const noexcept override {
+		return static_cast<bool>(socket_);
+	}
+
+	[[nodiscard]]
+	decltype(auto) getDestinationAddr() const noexcept {
+		return socket_.getDestinationAddr();
+	}
 };
 } // namespace logger::sink

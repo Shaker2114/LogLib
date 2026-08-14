@@ -24,7 +24,7 @@ namespace fs = std::filesystem;
 
 class FileSink : public BaseSink {
 private:
-	bool is_valid_{true};
+	bool is_valid_{false};
 	fs::path filepath_;
 	std::ofstream file_stream_;
 	std::uint32_t write_counter_{0};
@@ -33,6 +33,7 @@ private:
 	static constexpr std::uintmax_t MAX_FILE_SIZE = 100ul * 1024ul * 1024ul;
 
 public:
+	FileSink();
 	explicit FileSink(fs::path filepath);
 	FileSink(fs::path filepath, LogLevel sink_level);
 
@@ -43,12 +44,20 @@ public:
 			 LogLevel sink_level,
 			 std::unique_ptr<fmt::ILogFormatter> formatter) noexcept;
 
+	FileSink(FileSink&& other) noexcept;
+	FileSink& operator=(FileSink&& other) noexcept;
+
 	void write(const LogMessage& message) override;
 
 	void setLogFile(fs::path new_path);
 
 	[[nodiscard]]
-	bool isValid() const noexcept {
+	const fs::path& getLogFile() const noexcept {
+		return filepath_;
+	}
+
+	[[nodiscard]]
+	bool isValid() const noexcept override {
 		return is_valid_ && file_stream_.is_open();
 	}
 };

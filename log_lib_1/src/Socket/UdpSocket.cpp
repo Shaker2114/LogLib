@@ -7,11 +7,14 @@
 namespace logger::net {
 
 UdpSocket::UdpSocket(UdpSocket&& other) noexcept
-	: fd_(std::exchange(other.fd_, -1))
+	: utils::NonCopyable(std::move(other))
+	, fd_(std::exchange(other.fd_, -1))
 	, dest_addr_(other.dest_addr_) {}
 
 UdpSocket& UdpSocket::operator=(UdpSocket&& other) noexcept {
-	if (this != &other) {
+	if (this != std::addressof(other)) {
+		utils::NonCopyable::operator=(std::move(other));
+
 		closeFd();
 		fd_ = std::exchange(other.fd_, -1);
 		dest_addr_ = other.dest_addr_;
@@ -75,18 +78,18 @@ UdpSocket::operator bool() const noexcept {
 }
 
 [[nodiscard]]
-std::optional<std::pair<std::string, std::uint16_t>> UdpSocket::getDestinationAddr() const noexcept {
+std::pair<std::string, std::uint16_t> UdpSocket::getDestinationAddr() const noexcept {
 	if (!isValid()) {
-		return std::nullopt;
+		return {"", 0};
 	}
 
 	std::array<char, INET_ADDRSTRLEN> ip_str{};
 	if (inet_ntop(AF_INET, std::addressof(dest_addr_.sin_addr), ip_str.data(), ip_str.size()) == nullptr) {
-		return std::nullopt;
+		return {"", 0};
 	}
 
 	std::uint16_t port = ntohs(dest_addr_.sin_port);
 
-	return std::pair(std::string(ip_str.data()), port);
+	return {std::string(ip_str.data()), port};
 }
 } // namespace logger::net

@@ -3,12 +3,13 @@
 #include <memory>
 
 #include <LogFormatter.hpp>
+#include <NonCopyable.hpp>
 
 namespace logger::sink {
 
 using namespace logger::details;
 
-class BaseSink {
+class BaseSink : private utils::NonCopyable {
 protected:
 	LogLevel sink_log_level_;
 	std::unique_ptr<fmt::ILogFormatter> formatter_;
@@ -29,13 +30,13 @@ public:
 
 	virtual ~BaseSink() = default;
 
-	BaseSink(const BaseSink&) = delete;
-	BaseSink& operator=(const BaseSink&) = delete;
-	// TODO (mb стоит переопределить) Move-only
 	BaseSink(BaseSink&&) noexcept = default;
 	BaseSink& operator=(BaseSink&&) noexcept = default;
 
 	virtual void write(const LogMessage&) = 0;
+
+	[[nodiscard]]
+	virtual bool isValid() const noexcept = 0;
 
 	void setLogLevel(LogLevel new_log_level) noexcept {
 		sink_log_level_ = new_log_level;
