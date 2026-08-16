@@ -14,10 +14,6 @@
 
 namespace logger::net {
 
-/*
-TODO: Обосновать выбор UdpSocket
-*/
-
 class UdpSocket : private utils::NonCopyable {
 private:
 	std::int32_t fd_{-1};
@@ -46,7 +42,7 @@ public:
 	}
 
 	[[nodiscard]]
-	std::pair<std::string, std::uint16_t> getDestinationAddr() const noexcept;
+	std::pair<std::string, std::uint16_t> getDestinationAddr() const;
 
 	[[nodiscard]]
 	bool isValid() const noexcept {

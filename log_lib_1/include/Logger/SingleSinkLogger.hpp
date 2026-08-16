@@ -4,6 +4,7 @@
 #include <tuple>
 #include <type_traits>
 #include <utility>
+#include <mutex>
 
 #include <SocketSink.hpp>
 #include <BaseLogger.hpp>
@@ -42,36 +43,37 @@ namespace fs = std::filesystem;
 class SingleSinkLogger : public BaseLogger {
 private:
 	sink_ptr sink_;
+	mutable std::mutex mtx_;
 
 public:
 	template <typename St, typename... Args>
-	static std::unique_ptr<SingleSinkLogger> create(Args&&... args);
+	[[nodiscard]] static std::unique_ptr<SingleSinkLogger> create(Args&&... args);
 
-	SingleSinkLogger()
-		: BaseLogger() {}
+	SingleSinkLogger() noexcept;
+	explicit SingleSinkLogger(sink_ptr sink) noexcept;
 
-	SingleSinkLogger(sink_ptr sink)
-		: BaseLogger(sink->getLogLevel())
-		, sink_(std::move(sink)) {}
+	void log(std::string_view message, std::optional<LogLevel> log_level) override;
 
-	void log(std::string_view message,
-			 std::optional<LogLevel> log_level = std::nullopt) override;
+	void setSink(sink_ptr new_sink);
 
-	void setSink(sink_ptr new_sink) noexcept {
-		sink_ = std::move(new_sink);
-	}
+	void setSinkLevel(LogLevel new_sink_level);
 
 	[[nodiscard]]
-	bool isValid() const noexcept override;
+	std::optional<LogLevel> getSinkLevel() const;
+
+	[[nodiscard]]
+	bool isValid() const override;
 };
 
 template <typename St, typename... Args>
 std::unique_ptr<SingleSinkLogger> SingleSinkLogger::create(Args&&... args) {
+	static_assert(std::is_base_of_v<sink::BaseSink, St>, "St must derive from BaseSink");
+
 	if constexpr (std::is_same_v<St, sink::SocketSink>) {
 		static_assert(sizeof...(args) >= 2 && sizeof...(args) <= 4,
 					  "SocketSink requires at least (IP, Port) and 4 arguments maximum");
 
-		constexpr auto tuple_args = std::forward_as_tuple(std::forward<Args>(args)...);
+		auto tuple_args = std::forward_as_tuple(std::forward<Args>(args)...);
 
 		decltype(auto) ip = std::get<0>(tuple_args);
 		decltype(auto) port = std::get<1>(tuple_args);

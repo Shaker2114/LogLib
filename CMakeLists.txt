@@ -9,7 +9,12 @@ set(CMAKE_CXX_EXTENSIONS OFF CACHE BOOL "")
 
 project(LogLib CXX)
 
-option(LOG_LIB_BUILD_TESTING "" OFF)
+option(LOG_LIB_BUILD_TESTING "Build log library tests" OFF)
+option(BUILD_SHARED_LIBS "Off - static; On - shared" OFF)
+
+if(LOG_LIB_BUILD_TESTING)
+    enable_testing()
+endif()
 
 set(LIB_TARGET_NAME "${PROJECT_NAME}-1")
 set(TEST_APP_TARGET_NAME "${PROJECT_NAME}-TestApp-2")

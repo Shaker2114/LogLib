@@ -11,13 +11,13 @@ SocketSink::SocketSink(net::UdpSocket socket, LogLevel sink_level)
 	, socket_(std::move(socket)) {}
 
 SocketSink::SocketSink(net::UdpSocket socket,
-		   			   std::unique_ptr<fmt::ILogFormatter> formatter) noexcept
+		   			   std::unique_ptr<fmt::ILogFormatter> formatter)
 	: BaseSink(std::move(formatter))
 	, socket_(std::move(socket)) {}
 
 SocketSink::SocketSink(net::UdpSocket socket,
 					   LogLevel sink_level,
-					   std::unique_ptr<fmt::ILogFormatter> formatter) noexcept
+					   std::unique_ptr<fmt::ILogFormatter> formatter)
 	: BaseSink(sink_level, std::move(formatter))
 	, socket_(std::move(socket)) {}
 
@@ -28,4 +28,3 @@ void SocketSink::write(const LogMessage& message) {
 	socket_.sendData(formatter_->makeFormatString(message));
 }
 } // namespace logger::sink
-

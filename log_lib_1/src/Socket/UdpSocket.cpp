@@ -9,7 +9,7 @@ namespace logger::net {
 UdpSocket::UdpSocket(UdpSocket&& other) noexcept
 	: utils::NonCopyable(std::move(other))
 	, fd_(std::exchange(other.fd_, -1))
-	, dest_addr_(other.dest_addr_) {}
+	, dest_addr_(std::exchange(other.dest_addr_, {})) {}
 
 UdpSocket& UdpSocket::operator=(UdpSocket&& other) noexcept {
 	if (this != std::addressof(other)) {
@@ -37,8 +37,7 @@ bool UdpSocket::initAddress(const std::string& ip, std::uint16_t port) noexcept 
 	dest_addr_.sin_port = htons(port);
 
 	if (ip.empty() || ip == "0.0.0.0") {
-		dest_addr_.sin_addr.s_addr = INADDR_ANY;
-		return true;
+		return false;
 	}
 
 	if (ip == "localhost") {
@@ -78,7 +77,7 @@ UdpSocket::operator bool() const noexcept {
 }
 
 [[nodiscard]]
-std::pair<std::string, std::uint16_t> UdpSocket::getDestinationAddr() const noexcept {
+std::pair<std::string, std::uint16_t> UdpSocket::getDestinationAddr() const {
 	if (!isValid()) {
 		return {"", 0};
 	}

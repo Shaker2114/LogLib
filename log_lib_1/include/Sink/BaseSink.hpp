@@ -4,10 +4,11 @@
 
 #include <LogFormatter.hpp>
 #include <NonCopyable.hpp>
+#include <Details.hpp>
 
 namespace logger::sink {
 
-using namespace logger::details;
+using details::LogLevel, details::LogMessage;
 
 class BaseSink : private utils::NonCopyable {
 protected:
@@ -21,12 +22,13 @@ public:
 	explicit BaseSink(LogLevel sink_level)
 		: BaseSink(sink_level, std::make_unique<fmt::DefaultFormatter>()) {}
 
-	explicit BaseSink(std::unique_ptr<fmt::ILogFormatter> formatter) noexcept
+	explicit BaseSink(std::unique_ptr<fmt::ILogFormatter> formatter)
 		: BaseSink(LogLevel::Info, std::move(formatter)) {}
 
-	BaseSink(LogLevel sink_level, std::unique_ptr<fmt::ILogFormatter> formatter) noexcept
+	BaseSink(LogLevel sink_level, std::unique_ptr<fmt::ILogFormatter> formatter)
 		: sink_log_level_(sink_level)
-		, formatter_(std::move(formatter)) {}
+		, formatter_(formatter ? std::move(formatter)
+							   : std::make_unique<fmt::DefaultFormatter>()) {}
 
 	virtual ~BaseSink() = default;
 

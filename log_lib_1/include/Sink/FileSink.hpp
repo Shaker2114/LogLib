@@ -16,11 +16,9 @@ namespace fs = std::filesystem;
 системные операции открытия/закрытия файла на каждую запись в методе write().
 
 Данный подход накладывает ограничение монопольного владения: предполагается, что для каждого конкретного
-файла на диске создается строго один экземпляр FileSink (Singleton), либо разные логгеры пишут в изолированные
+файла на диске создается строго один экземпляр FileSink, либо разные логгеры пишут в изолированные
 файлы (например, network.log, db.log).
 */
-
-// TODO: mutex/lock_guard для синхронизации написания из нескольких потоков
 
 class FileSink : public BaseSink {
 private:
@@ -30,7 +28,7 @@ private:
 	std::uint32_t write_counter_{0};
 
 	static constexpr std::uint32_t CHECK_INTERVAL = 100;
-	static constexpr std::uintmax_t MAX_FILE_SIZE = 100ul * 1024ul * 1024ul;
+	static constexpr std::uintmax_t MAX_FILE_SIZE = 2ul * 1024ul * 1024ul * 1024ul;
 
 public:
 	FileSink();
@@ -38,18 +36,18 @@ public:
 	FileSink(fs::path filepath, LogLevel sink_level);
 
 	FileSink(fs::path filepath,
-			 std::unique_ptr<fmt::ILogFormatter> formatter) noexcept;
+			 std::unique_ptr<fmt::ILogFormatter> formatter);
 
 	FileSink(fs::path filepath,
 			 LogLevel sink_level,
-			 std::unique_ptr<fmt::ILogFormatter> formatter) noexcept;
+			 std::unique_ptr<fmt::ILogFormatter> formatter);
 
 	FileSink(FileSink&& other) noexcept;
 	FileSink& operator=(FileSink&& other) noexcept;
 
 	void write(const LogMessage& message) override;
 
-	void setLogFile(fs::path new_path);
+	bool setLogFile(fs::path new_path);
 
 	[[nodiscard]]
 	const fs::path& getLogFile() const noexcept {

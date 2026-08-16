@@ -1,25 +1,25 @@
 set(LOG_LIB_HEADERS
-    include/Logger/Details.hpp
     include/Logger/BaseLogger.hpp
-    include/Logger/SingleSinkLogger.hpp
+    include/Logger/Details.hpp
     include/Logger/MultiSinkLogger.hpp
-    include/Logger/LoggerFactory.hpp
+    include/Logger/NonCopyable.hpp
+    include/Logger/SingleSinkLogger.hpp
 
     include/Sink/BaseSink.hpp
     include/Sink/FileSink.hpp
-    include/Sink/SocketSink.hpp
     include/Sink/LogFormatter.hpp
+    include/Sink/SocketSink.hpp
 
     include/Socket/UdpSocket.hpp
 )
 
 set(LOG_LIB_SOURCES
-    src/Logger/SingleSinkLogger.cpp
     src/Logger/MultiSinkLogger.cpp
+    src/Logger/SingleSinkLogger.cpp
 
-    src/Sink/SocketSink.cpp
     src/Sink/FileSink.cpp
     src/Sink/LogFormatter.cpp
+    src/Sink/SocketSink.cpp
 
     src/Socket/UdpSocket.cpp
 )
@@ -41,10 +41,16 @@ target_include_directories(${LIB_TARGET_NAME}
         include/Socket
 )
 
-target_compile_features(${LIB_TARGET_NAME} PUBLIC cxx_std_17)
-target_compile_options(${LIB_TARGET_NAME}  PRIVATE -Wall -Wextra)
+target_compile_features(${LIB_TARGET_NAME}
+    PUBLIC
+        cxx_std_17
+)
+target_compile_options(${LIB_TARGET_NAME}
+    PRIVATE
+        -Wall
+        -Wextra
+)
 
 if(LOG_LIB_BUILD_TESTING)
-    enable_testing()
     add_subdirectory(test)
 endif()

@@ -18,16 +18,16 @@ FileSink::FileSink(fs::path filepath, LogLevel sink_level)
 	: FileSink(std::move(filepath), sink_level, std::make_unique<fmt::DefaultFormatter>()) {}
 
 FileSink::FileSink(fs::path filepath,
-		 		   std::unique_ptr<fmt::ILogFormatter> formatter) noexcept
+		 		   std::unique_ptr<fmt::ILogFormatter> formatter)
 	: FileSink(std::move(filepath), LogLevel::Info, std::move(formatter)) {}
 
 FileSink::FileSink(fs::path filepath,
 		 		   LogLevel sink_level,
-		 		   std::unique_ptr<fmt::ILogFormatter> formatter) noexcept
+		 		   std::unique_ptr<fmt::ILogFormatter> formatter)
 	: BaseSink(sink_level, std::move(formatter))
 	, filepath_(std::move(filepath))
 {
-	auto parent_dir = filepath.parent_path();
+	auto parent_dir = filepath_.parent_path();
 
 	std::error_code ec;
 	if (!parent_dir.empty() && !fs::exists(parent_dir, ec))
@@ -74,7 +74,7 @@ void FileSink::write(const LogMessage& message) {
 	if (write_counter_ % CHECK_INTERVAL == 0) {
 		std::error_code ec;
 		auto current_file_size = fs::file_size(filepath_, ec);
-		// TODO: Возможно сделать rotate
+
 		if (!ec && current_file_size >= MAX_FILE_SIZE) {
 			is_valid_ = false;
 			if (file_stream_.is_open())
@@ -84,13 +84,15 @@ void FileSink::write(const LogMessage& message) {
 		}
 	}
 
-	file_stream_ << formatter_->makeFormatString(message);
+	file_stream_ << formatter_->makeFormatString(message) << std::flush;
 
-	if (message.log_level_ > LogLevel::Warning)
-		file_stream_.flush();
+	if (!file_stream_) {
+		is_valid_ = false;
+		return;
+	}
 }
 
-void FileSink::setLogFile(fs::path new_path) {
+bool FileSink::setLogFile(fs::path new_path) {
 	auto parent_path = new_path.parent_path();
 
 	std::error_code ec;
@@ -98,14 +100,22 @@ void FileSink::setLogFile(fs::path new_path) {
 		fs::create_directories(parent_path, ec);
 
 	if (!ec) {
+		std::ofstream tmp_ofs(new_path, std::ios::out | std::ios::app);
+		if (!tmp_ofs.is_open())
+			return false;
+
 		if (file_stream_.is_open())
 			file_stream_.close();
 
 		filepath_ = std::move(new_path);
+		file_stream_ = std::move(tmp_ofs);
+		write_counter_ = 0;
+		is_valid_ = true;
 
-		file_stream_.open(new_path, std::ios::out | std::ios::app);
-		is_valid_ = file_stream_.is_open();
+		return true;
 	}
+
+	return false;
 }
 
 } // namespace logger::sink

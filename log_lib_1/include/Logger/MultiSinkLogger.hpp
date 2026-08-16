@@ -1,43 +1,38 @@
 #pragma once
 
+#include <memory>
 #include <vector>
+#include <mutex>
 
 #include <BaseLogger.hpp>
+#include <BaseSink.hpp>
 
 namespace logger {
 
 class MultiSinkLogger : public BaseLogger {
 private:
-	std::vector<sink_ptr> _sinks;
+	std::vector<sink_ptr> sinks_;
+	mutable std::mutex mtx_;
 
-public:
-	using LogLevel = logger::details::LogLevel;
-	// TODO: vector<sink_ptr> instead sink_ptr
-	MultiSinkLogger(sink_ptr sink, LogLevel default_level);
+	static constexpr std::size_t MAX_SINKS = 16ul;
 
-	MultiSinkLogger(sink_ptr sink)
-		: MultiSinkLogger(std::move(sink), LogLevel::Info) {}
-
-public:
-	void log(std::string_view message,
-			 std::optional<LogLevel> log_level = std::nullopt) override;
+private:
+	MultiSinkLogger(LogLevel log_level, std::vector<sink_ptr> sinks);
 
 	[[nodiscard]]
-	bool isValid() const noexcept override {
+	bool checkValidity() const noexcept;
 
-	}
+public:
+	[[nodiscard]]
+	static std::unique_ptr<MultiSinkLogger> create(
+		LogLevel log_level,
+		std::vector<sink_ptr> sinks);
 
-	void add_sink(sink_ptr new_sink);
+	void log(std::string_view message, std::optional<LogLevel> log_level) override;
+
+	[[nodiscard]]
+	bool isValid() const override;
+
+	bool addSink(sink_ptr new_sink);
 };
-
-/*
-3) auto ms_logger = MultiSinkLogger::create(
-    LogLevel::Warning, // Дефолтный уровень самого логгера
-    {
-        std::make_unique<sink::FileSink>("logs/mylogs.log"),
-        std::make_unique<sink::FileSink>("logs/mylogs_error.log", LogLevel::Error),
-        std::make_unique<sink::SocketSink>("localhost", 0, LogLevel::Warning)
-    }
-);
-*/
 } // namespace logger

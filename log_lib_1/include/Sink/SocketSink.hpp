@@ -14,11 +14,11 @@ public:
 	SocketSink(net::UdpSocket socket, LogLevel sink_level);
 
 	SocketSink(net::UdpSocket socket,
-			   std::unique_ptr<fmt::ILogFormatter> formatter) noexcept;
+			   std::unique_ptr<fmt::ILogFormatter> formatter);
 
 	SocketSink(net::UdpSocket socket,
 			   LogLevel sink_level,
-			   std::unique_ptr<fmt::ILogFormatter> formatter) noexcept;
+			   std::unique_ptr<fmt::ILogFormatter> formatter);
 
 	SocketSink(SocketSink&&) noexcept = default;
 	SocketSink& operator=(SocketSink&&) noexcept = default;
@@ -35,7 +35,8 @@ public:
 	}
 
 	[[nodiscard]]
-	decltype(auto) getDestinationAddr() const noexcept {
+	std::pair<std::string, std::uint16_t>
+	getDestinationAddr() const {
 		return socket_.getDestinationAddr();
 	}
 };
