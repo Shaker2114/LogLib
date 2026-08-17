@@ -27,7 +27,7 @@ if [[ $CONFIGURE_PRESET == *_with-tests* ]]; then
     "  ./build/$CONFIGURE_PRESET/bin/LogLib-StatApp-3-sender <ip> <port>\n\n"      \
     "  ./build/$CONFIGURE_PRESET/bin/LogLib-1-testing\n"                           \
     "  or\n"                                                                       \
-    "  ctest --test-dir build/$CONFIGURE_PRESET"
+    "  ctest --test-dir build/$CONFIGURE_PRESET --output-on-failure"
 else
   echo -e "\nNow you can run these binaries:\n"                                    \
     "  ./build/$CONFIGURE_PRESET/bin/LogLib-TestApp-2 <file1> [<file2>] <level>\n" \

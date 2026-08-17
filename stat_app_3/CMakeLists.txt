@@ -1,4 +1,4 @@
-# Stat-App, которая принимает messages
+# Stat-App, принимает messages
 add_executable(${STAT_APP_TARGET_NAME})
 
 target_sources(${STAT_APP_TARGET_NAME}
@@ -17,7 +17,7 @@ target_compile_options(${STAT_APP_TARGET_NAME}
         -Wextra
 )
 
-# UdpSender, который отправляет messages
+# UdpSender, отправляет messages
 add_executable(${STAT_APP_TARGET_NAME}-sender)
 
 target_sources(${STAT_APP_TARGET_NAME}-sender
