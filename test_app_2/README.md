@@ -61,68 +61,23 @@ LogLib-TestApp-2 <file1> <file2> <level>
 Например:
 
 ```bash
-./LogLib-TestApp-2 logs/all.log logs/errors.log info
+./LogLib-TestApp-2 logs/first.log logs/second.log warning
 ```
 
-В этом режиме Sink имеют разные минимальные уровни (сделано просто для демонстрации):
+Переданный через аргумент `<level>` используется как default level
+`MultiSinkLogger`, а также как минимальный уровень обоих `FileSink`.
 
-```text
-file1 -> Info
-file2 -> Error
-```
-
-Поэтому первый файл используется как общий журнал и принимает сообщения уровней:
-
-```text
-Info
-Warning
-Error
-```
-
-Второй файл предназначен только для ошибок и принимает сообщения уровня:
-
-```text
-Error
-```
-
-При этом `<level>`, переданный через аргументы командной строки, задает
-default level самого `MultiSinkLogger`.
-
-Таким образом, итоговая фильтрация сообщения зависит одновременно от уровня
-Logger и уровня конкретного Sink.
+Таким образом, в данном режиме Logger и оба Sink используют одинаковый
+минимальный уровень логирования.
 
 Например, при запуске:
 
 ```bash
-./LogLib-TestApp-2 logs/all.log logs/errors.log info
+./LogLib-TestApp-2 logs/first.log logs/second.log warning
 ```
 
-и вводе:
-
-```text
-info Application started
-warning Low memory
-error Cannot open configuration file
-exit
-```
-
-файл `logs/all.log` будет содержать все три сообщения:
-
-```text
-Info
-Warning
-Error
-```
-
-а файл `logs/errors.log` будет содержать только:
-
-```text
-Error
-```
-
-Этот режим демонстрирует независимую фильтрацию сообщений каждым Sink и
-возможность `MultiSinkLogger` отправлять одно сообщение сразу в несколько
-destination.
+сообщения уровня `Info` будут отброшены, а сообщения уровней `Warning`
+и `Error` будут записаны одновременно в оба файла.
 
 ## Уровни логирования
 
@@ -134,20 +89,23 @@ warning
 error
 ```
 
-Переданный уровень используется как default level Logger.
+Переданный уровень используется как default level Logger и как минимальный
+уровень создаваемых `FileSink`.
 
-В режиме `SingleSinkLogger` этот же уровень используется как минимальный
-уровень единственного `FileSink`.
+Это относится к обоим режимам работы приложения:
 
-В режиме `MultiSinkLogger` уровни Sink задаются отдельно:
+- в режиме `SingleSinkLogger` указанный уровень получает единственный
+  `FileSink`;
+- в режиме `MultiSinkLogger` указанный уровень получают оба `FileSink`.
 
-```text
-первый FileSink  -> Info
-второй FileSink  -> Error
+Например:
+
+```bash
+./LogLib-TestApp-2 application.log warning
 ```
 
-Поэтому сообщение сначала проходит фильтрацию самого Logger, после чего
-каждый Sink независимо применяет собственный минимальный уровень.
+В этом случае сообщения с уровнем `Info` будут отбрасываться, а сообщения
+`Warning` и `Error` будут записываться в файл.
 
 ## Формат ввода
 
@@ -228,15 +186,23 @@ error Third message
 exit
 ```
 
-одинаковые лог-сообщения будут записаны в:
+все три сообщения будут записаны как в:
 
 ```text
 first.log
+```
+
+так и в:
+
+```text
 second.log
 ```
 
-Этот режим демонстрирует передачу одного сообщения нескольким Sink через
-`MultiSinkLogger`.
+поскольку `MultiSinkLogger` и оба его `FileSink` в данном случае имеют
+минимальный уровень `Info`.
+
+Этот режим демонстрирует возможность `MultiSinkLogger` передавать одно
+сообщение сразу нескольким Sink.
 
 ## Сборка и запуск из основного проекта
 
