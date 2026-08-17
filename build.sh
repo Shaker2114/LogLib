@@ -7,10 +7,10 @@ fi
 
 CONFIGURE_PRESET="$1"
 
-if cmake --preset $CONFIGURE_PRESET; then
-  if cmake --build --preset build-$CONFIGURE_PRESET; then
+if cmake --preset "$CONFIGURE_PRESET"; then
+  if cmake --build --preset build-"$CONFIGURE_PRESET"; then
     echo "---------------------------------------------"
-    echo "Successfull '$CONFIGURE_PRESET' preset build!"
+    echo "Successful '$CONFIGURE_PRESET' preset build!"
   else
     echo "'$CONFIGURE_PRESET' preset build failed!" >&2
     exit 1
